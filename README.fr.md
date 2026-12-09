@@ -10,7 +10,7 @@
 - Planche d'impression : 10×15 et 9×12 sur A4, photos d'identité, planche-contact, traits de coupe, légendes.
 - Recadrage à la souris, inclinaison ±45°, rotation, miroir, annuler et rétablir.
 - Éditeur PDF : insérer, corriger et déplacer du texte, reconnaître les scans en local (russe et anglais, sans cloud), enregistrer en Word ou Excel.
-- Serveur MCP : les agents IA (Claude, Hermes, Cursor et autres) utilisent toutes les fonctions comme outils.
+- Serveur MCP : les agents IA (Claude, Hermes, Cursor et autres) utilisent toutes les fonctions comme outils, développement RAW compris.
 
 ## Installation
 **[Télécharger l'installateur: KopiTehnik-Converter-Setup.exe](https://github.com/ildargiv/kopitehnik-converter/releases/latest)**

@@ -10,7 +10,7 @@
 - Druckbogen: 10×15 und 9×12 auf A4, Passbilder, Kontaktbogen, Schnittmarken, Beschriftungen.
 - Zuschnitt mit der Maus, Neigung ±45°, Drehen, Spiegeln, Rückgängig und Wiederholen.
 - PDF-Editor: Text einfügen, ändern und verschieben, Scans lokal erkennen (Russisch und Englisch, ohne Cloud) und als Word oder Excel speichern.
-- MCP-Server: KI-Agenten (Claude, Hermes, Cursor und andere) steuern alle Funktionen als Werkzeuge.
+- MCP-Server: KI-Agenten (Claude, Hermes, Cursor und andere) steuern alle Funktionen als Werkzeuge, inklusive RAW-Entwicklung.
 
 ## Installation
 **[Installer herunterladen: KopiTehnik-Converter-Setup.exe](https://github.com/ildargiv/kopitehnik-converter/releases/latest)**

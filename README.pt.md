@@ -10,7 +10,7 @@
 - Folha de impressão: 10×15 e 9×12 em A4, fotos de documento, folha de contactos, marcas de corte, legendas.
 - Recorte com o rato, inclinação ±45°, rotação, espelho, desfazer e refazer.
 - Editor de PDF: inserir, corrigir e mover texto, reconhecer digitalizações localmente (russo e inglês, sem nuvem) e guardar em Word ou Excel.
-- Servidor MCP: agentes de IA (Claude, Hermes, Cursor e outros) usam todas as funções como ferramentas.
+- Servidor MCP: agentes de IA (Claude, Hermes, Cursor e outros) usam todas as funções como ferramentas, incluindo a revelação RAW.
 
 ## Instalação
 **[Baixar o instalador: KopiTehnik-Converter-Setup.exe](https://github.com/ildargiv/kopitehnik-converter/releases/latest)**

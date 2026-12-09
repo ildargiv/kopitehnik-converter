@@ -10,7 +10,7 @@
 - Baskı sayfası: A4'te 10×15 ve 9×12, vesikalık fotoğraflar, kontak sayfası, kesim işaretleri, altyazılar.
 - Fareyle kırpma, ±45° eğim, döndürme, aynalama, geri alma ve yineleme.
 - PDF düzenleyici: metin ekleme, düzeltme ve taşıma, taramaları yerelde tanıma (Rusça ve İngilizce, bulutsuz), Word veya Excel olarak kaydetme.
-- MCP sunucusu: yapay zekâ ajanları (Claude, Hermes, Cursor ve diğerleri) tüm işlevleri araç olarak kullanır.
+- MCP sunucusu: yapay zekâ ajanları (Claude, Hermes, Cursor ve diğerleri) tüm işlevleri araç olarak kullanır; RAW işleme dahil.
 
 ## Kurulum
 **[Kurulum dosyasını indir: KopiTehnik-Converter-Setup.exe](https://github.com/ildargiv/kopitehnik-converter/releases/latest)**

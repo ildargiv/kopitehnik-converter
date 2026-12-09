@@ -10,7 +10,7 @@
 - 印刷版面：A4 上排 10×15 和 9×12、证件照、联系表、裁切标记、图注。
 - 鼠标裁剪、±45° 倾斜、旋转、镜像、撤销与重做。
 - PDF 编辑器：插入、修改和移动文字，本地识别扫描件（俄语和英语，无需云端），可保存为 Word 或 Excel。
-- MCP 服务器：AI 代理（Claude、Hermes、Cursor 等）可把所有功能当作工具使用。
+- MCP 服务器：AI 代理（Claude、Hermes、Cursor 等）可把所有功能当作工具使用，包括 RAW 显影。
 
 ## 安装
 **[下载安装程序: KopiTehnik-Converter-Setup.exe](https://github.com/ildargiv/kopitehnik-converter/releases/latest)**
