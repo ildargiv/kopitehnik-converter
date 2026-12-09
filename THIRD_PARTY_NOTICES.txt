@@ -33,11 +33,16 @@ Third-party software notices
 6. Python (PSF License) и PyInstaller (GPL-2.0 с исключением, разрешающим выпускать
    собранные программы под любой лицензией). https://www.python.org , https://pyinstaller.org
 
-7. Необязательно, в «полной» версии: LibreOffice (MPL-2.0 и др.), запускается как отдельная
+7. rawpy (MIT), https://github.com/letmaik/rawpy — обёртка для LibRaw.
+   LibRaw (LGPL-2.1 или CDDL-1.0 на выбор), https://www.libraw.org — декодирование RAW
+   (DNG/Ultra RAW, CR2/CR3, NEF, ARW, RAF, ORF, RW2, PEF и др.). LibRaw поставляется
+   отдельной библиотекой (DLL), её можно заменить.
+
+8. Необязательно, в «полной» версии: LibreOffice (MPL-2.0 и др.), запускается как отдельная
    программа для чтения документов Word/PowerPoint. Тексты лицензий лежат в папке LibreOffice.
    https://www.libreoffice.org
 
-8. Распознавание сканов (версия 3.0), всё работает на вашем компьютере, без сети:
+9. Распознавание сканов (версия 3.0), всё работает на вашем компьютере, без сети:
    - RapidOCR (Apache-2.0), https://github.com/RapidAI/RapidOCR
    - Модели PaddleOCR PP-OCRv5 в формате ONNX: детектор текста и распознавание русского и латиницы
      (Apache-2.0, PaddlePaddle / Baidu), https://github.com/PaddlePaddle/PaddleOCR

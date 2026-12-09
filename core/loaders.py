@@ -29,10 +29,12 @@ RASTER_EXTS = {
     ".tif", ".tiff", ".psd", ".heic", ".heif",
 }
 from .office import OFFICE_EXTS, OfficeError, can_convert, load_office
+from .raw import DEFAULT_AUTO, DEFAULT_DENOISE, DEFAULT_SHARPEN, RAW_EXTS, RawError, load_raw
+from .raw import available as raw_available
 
 DOCUMENT_EXTS = {".pdf", ".svg", ".txt", ".html", ".htm"} | OFFICE_EXTS
 ARCHIVE_EXTS = {".zip", ".rar", ".7z"}
-SUPPORTED_EXTS = RASTER_EXTS | DOCUMENT_EXTS
+SUPPORTED_EXTS = RASTER_EXTS | DOCUMENT_EXTS | RAW_EXTS
 
 A4_INCHES = (8.2677, 11.6929)
 MAX_SIDE = 12000  # safety cap for vector renders
@@ -47,8 +49,9 @@ class LoadError(Exception):
 
 
 def is_photo(path: Path) -> bool:
-    """Raster images and SVG get crop presets; document pages do not."""
-    return path.suffix.lower() in RASTER_EXTS or path.suffix.lower() == ".svg"
+    """Raster images, SVG and RAW get crop presets; document pages do not."""
+    ext = path.suffix.lower()
+    return ext in RASTER_EXTS or ext == ".svg" or ext in RAW_EXTS
 
 
 def to_rgb(img: Image.Image, background=(255, 255, 255)) -> Image.Image:
@@ -342,12 +345,49 @@ def load_xlsx(path: Path, dpi: int, max_pages: int | None = None) -> list[Image.
 
 # --------------------------------------------------------------------------- entry point
 
-def load_pages(path: Path, dpi: int = 300, max_pages: int | None = None, preview_size: int | None = None) -> list[Image.Image]:
+def _raw_pages(path: Path, preview_size: int | None, settings=None) -> list[Image.Image]:
+    """Develop a RAW file: native LibRaw first, LightCraft as a fallback."""
+    engine = getattr(settings, "engine", "native") if settings is not None else "native"
+    auto = getattr(settings, "auto", DEFAULT_AUTO) if settings is not None else DEFAULT_AUTO
+    sharpen = getattr(settings, "sharpen", DEFAULT_SHARPEN) if settings is not None else DEFAULT_SHARPEN
+    denoise = getattr(settings, "denoise", DEFAULT_DENOISE) if settings is not None else DEFAULT_DENOISE
+
+    from . import lightcraft
+
+    if engine == "lightcraft":
+        try:
+            return [lightcraft.render(path, preview_size=preview_size)]
+        except lightcraft.LightCraftError as exc:
+            raise LoadError(str(exc)) from exc
+    if raw_available():
+        try:
+            return load_raw(path, preview_size=preview_size, auto=auto, sharpen=sharpen, denoise=denoise)
+        except RawError as exc:
+            # A camera newer than the bundled LibRaw: let LightCraft try, if installed.
+            if not lightcraft.available():
+                raise LoadError(str(exc)) from exc
+            try:
+                return [lightcraft.render(path, preview_size=preview_size)]
+            except lightcraft.LightCraftError:
+                raise LoadError(str(exc)) from exc
+    if lightcraft.available():
+        try:
+            return [lightcraft.render(path, preview_size=preview_size)]
+        except lightcraft.LightCraftError as exc:
+            raise LoadError(str(exc)) from exc
+    raise LoadError("нет поддержки RAW: установите rawpy (pip install rawpy) или LightCraft")
+
+
+def load_pages(path: Path, dpi: int = 300, max_pages: int | None = None, preview_size: int | None = None,
+               raw=None) -> list[Image.Image]:
     """Load ``path`` as a list of RGB pages.
 
     ``preview_size`` switches to a fast low-resolution mode for previews.
+    ``raw`` holds RawSettings for camera RAW files (None uses the defaults).
     """
     ext = path.suffix.lower()
+    if ext in RAW_EXTS:
+        return _raw_pages(path, preview_size, raw)
     if ext in (".heic", ".heif") and not HEIF_SUPPORTED:
         raise LoadError("нет поддержки HEIC (pillow-heif)")
     if ext in RASTER_EXTS:

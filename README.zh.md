@@ -4,7 +4,7 @@
 
 **面向照片冲印店和印刷店的免费 Windows 软件：批量转换、色彩校正、印刷版面、鼠标裁剪、带扫描件识别的 PDF 编辑器，以及带预览的打印。可手动操作，也可由 AI 代理操作。**
 
-- 支持多种输入：JPG、PNG、WebP、TIFF、HEIC、PSD、PDF、SVG、ZIP、Word、PowerPoint、Excel。
+- 支持多种输入：JPG、PNG、WebP、TIFF、HEIC、PSD、PDF、SVG、ZIP、相机 RAW（DNG/Ultra RAW、CR3、NEF、ARW、RAF、ORF、RW2）、Word、PowerPoint、Excel。
 - 色彩：自动校正、白平衡、亮度、对比度、饱和度、分色调整，ICC 配置文件转 sRGB。
 - 印刷版面：A4 上排 10×15 和 9×12、证件照、联系表、裁切标记、图注。
 - 鼠标裁剪、±45° 倾斜、旋转、镜像、撤销与重做。

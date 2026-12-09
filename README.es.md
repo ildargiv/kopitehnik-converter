@@ -4,7 +4,7 @@
 
 **Software gratuita para Windows para laboratorios fotográficos e imprentas: conversión por lotes, corrección de color, hojas de impresión, recorte con el ratón, editor de PDF con reconocimiento de escaneos e impresión con vista previa. Se maneja a mano o con un agente de IA.**
 
-- Cualquier entrada: JPG, PNG, WebP, TIFF, HEIC, PSD, PDF, SVG, ZIP, Word, PowerPoint, Excel.
+- Cualquier entrada: JPG, PNG, WebP, TIFF, HEIC, PSD, PDF, SVG, ZIP, RAW de cámara (DNG/Ultra RAW, CR3, NEF, ARW, RAF, ORF, RW2), Word, PowerPoint, Excel.
 - Color: autocorrección, balance de blancos, brillo, contraste, saturación, colores por separado, perfil ICC a sRGB.
 - Hoja de impresión: 10×15 y 9×12 en A4, fotos de documento, hoja de contactos, marcas de corte, pies de foto.
 - Recorte con el ratón, inclinación ±45°, giro, espejo, deshacer y rehacer.

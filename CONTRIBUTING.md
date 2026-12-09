@@ -8,14 +8,37 @@ Open an [issue](https://github.com/ildargiv/kopitehnik-converter/issues) with th
 
 ## Running from source
 
-Python 3.12.
+Python 3.12. Dependencies are listed once, in `pyproject.toml`; nothing else repeats the list.
 
 ```
-pip install PySide6 pillow pillow-heif openpyxl "pymupdf<2" rapidocr opencv-python
+pip install -e .          # add [dev] to also get pyinstaller
 python app.py
 ```
 
+Run the tests before a pull request:
+
+```
+python -m unittest discover -s tests
+python tools/sync_version.py --check
+```
+
 The README describes the structure of the code and how to add an interface language.
+
+## Version and release
+
+`core/version.py` is the only place the version is typed. `server.json`, `docs/index.html` and the row in `CHANGELOG.md` are generated from it:
+
+```
+# 1. edit VERSION in core/version.py
+# 2. write the release text in .github/RELEASE_NOTES.md (first line: ## vX.Y.Z)
+python tools/sync_version.py   # updates server.json, docs and the CHANGELOG row
+```
+
+The tests fail if those files disagree with `core/version.py` or if the release notes belong to another version.
+
+## Roadmap and open tasks
+
+[TODO.md](TODO.md) lists what is planned next — mainly RAW finishing touches, memory limits and tests. Small, focused pull requests are easiest to review.
 
 ## Pull requests
 

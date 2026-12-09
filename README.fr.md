@@ -4,7 +4,7 @@
 
 **Logiciel Windows gratuit pour laboratoires photo et imprimeries : conversion par lots, correction des couleurs, planches d'impression, recadrage à la souris, éditeur PDF avec reconnaissance de scans et impression avec aperçu. Piloté à la main ou par un agent IA.**
 
-- Tous les formats : JPG, PNG, WebP, TIFF, HEIC, PSD, PDF, SVG, ZIP, Word, PowerPoint, Excel.
+- Tous les formats : JPG, PNG, WebP, TIFF, HEIC, PSD, PDF, SVG, ZIP, RAW d'appareil (DNG/Ultra RAW, CR3, NEF, ARW, RAF, ORF, RW2), Word, PowerPoint, Excel.
 - Couleur : correction auto, balance des blancs, luminosité, contraste, saturation, couleurs séparées, profil ICC vers sRGB.
 - Planche d'impression : 10×15 et 9×12 sur A4, photos d'identité, planche-contact, traits de coupe, légendes.
 - Recadrage à la souris, inclinaison ±45°, rotation, miroir, annuler et rétablir.

@@ -1,6 +1,6 @@
 # PyInstaller build: pyinstaller converter.spec
 # Produces dist/Converter.exe (one file, no console).
-from PyInstaller.utils.hooks import collect_data_files, collect_submodules
+from PyInstaller.utils.hooks import collect_data_files, collect_dynamic_libs, collect_submodules
 
 block_cipher = None
 
@@ -17,7 +17,8 @@ a = Analysis(
     ["app.py"],
     pathex=["."],
     datas=[("assets/icon.png", "assets"), ("assets/ocr_models", "assets/ocr_models")] + collect_data_files("rapidocr"),
-    hiddenimports=["PySide6.QtPdf", "PySide6.QtSvg", "PySide6.QtPrintSupport", "pillow_heif", "openpyxl", "pymupdf", "cv2", "onnxruntime", "shapely", "pyclipper", "omegaconf", "yaml"] + collect_submodules("rapidocr"),
+    binaries=collect_dynamic_libs("rawpy"),   # LibRaw DLL that decodes camera RAW
+    hiddenimports=["PySide6.QtPdf", "PySide6.QtSvg", "PySide6.QtPrintSupport", "pillow_heif", "openpyxl", "pymupdf", "cv2", "onnxruntime", "shapely", "pyclipper", "omegaconf", "yaml", "rawpy", "rawpy._rawpy"] + collect_submodules("rapidocr"),
     excludes=excluded,
     noarchive=False,
 )

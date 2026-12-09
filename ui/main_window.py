@@ -21,13 +21,13 @@ from core.batch import Batch, BatchResult, SourceFile, scan_folder
 from PIL import Image
 
 from core.imaging import (
-    SIZE_PRESETS, ColorSettings, FrameSettings, JobSettings, OutputSettings, apply_color, apply_frame, crop_box, fit_pad,
-    orient, ratio_pair, straighten, white_balance_from_pixel,
+    SIZE_PRESETS, ColorSettings, FrameSettings, JobSettings, OutputSettings, RawSettings, apply_color, apply_frame,
+    crop_box, fit_pad, orient, ratio_pair, straighten, white_balance_from_pixel,
 )
 from dataclasses import replace
 from PIL import ImageDraw
 from core.sheet import PAPERS, PRESETS, SheetSettings, apply_preset, compose, fit_photo, geometry, photo_area
-from core.loaders import ARCHIVE_EXTS, SUPPORTED_EXTS, is_photo, load_pages
+from core.loaders import ARCHIVE_EXTS, RAW_EXTS, SUPPORTED_EXTS, is_photo, load_pages
 from core import office
 
 from .i18n import LANGUAGES, system_language, tr
@@ -70,22 +70,25 @@ def pil_to_qimage(img) -> QImage:
 # --------------------------------------------------------------------------- background jobs
 
 class _PreviewSignals(QObject):
-    done = Signal(str, object, str)  # path, PIL image or None, error
+    done = Signal(str, object, str, int)  # path, PIL image or None, error, RAW settings generation
 
 
 class PreviewJob(QRunnable):
-    def __init__(self, path: Path, read_from: Path | None = None):
+    def __init__(self, path: Path, read_from: Path | None = None, raw: RawSettings | None = None,
+                 generation: int = 0):
         super().__init__()
         self.path = path
         self.read_from = read_from or path   # an edited PDF replaces the original
+        self.raw = raw                       # RAW development settings
+        self.generation = generation         # lets a stale RAW preview be dropped
         self.signals = _PreviewSignals()
 
     def run(self):
         try:
-            pages = load_pages(self.read_from, max_pages=1, preview_size=PREVIEW_SIZE)
-            self.signals.done.emit(str(self.path), pages[0], "")
+            pages = load_pages(self.read_from, max_pages=1, preview_size=PREVIEW_SIZE, raw=self.raw)
+            self.signals.done.emit(str(self.path), pages[0], "", self.generation)
         except Exception as exc:
-            self.signals.done.emit(str(self.path), None, str(exc))
+            self.signals.done.emit(str(self.path), None, str(exc), self.generation)
 
 
 class ConvertThread(QThread):
@@ -140,6 +143,8 @@ class MainWindow(QMainWindow):
         self.thread: ConvertThread | None = None
         self.items: dict[str, QListWidgetItem] = {}
         self._texts: list[tuple[object, str, str]] = []   # (widget, key, method)
+        self._raw_ui_ready = False    # RAW controls get their values in _restore_state
+        self._raw_generation = 0      # bumps on every RAW slider change; stale previews are dropped
 
         self.setWindowTitle(tr(self.lang, "app_title"))
         self.setMinimumSize(1240, 720)
@@ -586,6 +591,8 @@ class MainWindow(QMainWindow):
         col.setContentsMargins(8, 0, 0, 0)
         self.cards["color"] = self._card_color()
         col.addWidget(self.cards["color"])
+        self.cards["raw"] = self._card_raw()
+        col.addWidget(self.cards["raw"])
         col.addStretch(1)
         scroll.setWidget(inner)
         return scroll
@@ -658,6 +665,36 @@ class MainWindow(QMainWindow):
         hint.setObjectName("hint")
         hint.setWordWrap(True)
         c.add(hint)
+        return c
+
+    def _card_raw(self) -> Card:
+        """Camera RAW: automatic development plus sharpening and colour-noise control."""
+        c = Card()
+        self._bind(c.title, "card_raw")
+        self.raw_auto_check = QCheckBox()
+        self._bind(self.raw_auto_check, "raw_auto_on")
+        self.raw_auto_check.toggled.connect(self._raw_changed)
+        c.add(self.raw_auto_check)
+        hint = self._bind(QLabel(), "raw_hint")
+        hint.setObjectName("hint")
+        hint.setWordWrap(True)
+        c.add(hint)
+        self.raw_sliders: dict[str, SliderRow] = {}
+        for key in ("raw_auto", "raw_sharpen", "raw_denoise"):
+            s = SliderRow(key, "", minimum=0, maximum=100)
+            self._bind(s.label, key)
+            s.valueChanged.connect(self._raw_changed)
+            self.raw_sliders[key] = s
+            c.add(s)
+        engine_row = QHBoxLayout()
+        engine_row.setSpacing(6)
+        engine_row.addWidget(self._bind(QLabel(), "raw_engine"))
+        self.raw_engine_combo = QComboBox()
+        self.raw_engine_combo.addItem("", "native")
+        self.raw_engine_combo.addItem("", "lightcraft")
+        self.raw_engine_combo.currentIndexChanged.connect(self._raw_changed)
+        engine_row.addWidget(self.raw_engine_combo, 1)
+        c.add(engine_row)
         return c
 
     def _build_workspace(self) -> QWidget:
@@ -824,6 +861,8 @@ class MainWindow(QMainWindow):
         self.fit_seg.set_text("fit", self.t("fit_fit"))
         self.fill_combo.setItemText(0, self.t("fill_white"))
         self.fill_combo.setItemText(1, self.t("fill_black"))
+        self.raw_engine_combo.setItemText(0, self.t("raw_engine_native"))
+        self.raw_engine_combo.setItemText(1, self.t("raw_engine_lightcraft"))
         self._update_custom_ui()
         for i in range(self.sheet_preset.count()):
             self.sheet_preset.setItemText(i, self.t(f"sheet_preset_{self.sheet_preset.itemData(i)}"))
@@ -962,6 +1001,8 @@ class MainWindow(QMainWindow):
                                              if k in OutputSettings.__dataclass_fields__})
                 s.sheet = SheetSettings(**{k: v for k, v in data.get("sheet", {}).items()
                                            if k in SheetSettings.__dataclass_fields__})
+                s.raw = RawSettings(**{k: v for k, v in data.get("raw", {}).items()
+                                       if k in RawSettings.__dataclass_fields__})
             except Exception:
                 pass
         return s
@@ -1025,6 +1066,7 @@ class MainWindow(QMainWindow):
         self.mirror_v_btn.blockSignals(False)
         for k, row in self.sliders.items():
             row.set_value(getattr(s.color, k), silent=True)
+        self._show_raw(s.raw)
         self._format_changed(s.output.fmt, save=False)
         self._update_rotate_label()
         geo = self.store.value("geometry")
@@ -1068,13 +1110,15 @@ class MainWindow(QMainWindow):
         sh.auto_rotate = self.sheet_rotate.isChecked()
         sh.cut_marks = self.sheet_marks.isChecked()
         sh.preset = self.sheet_preset.currentData() or "custom"
+        if self._raw_ui_ready:
+            s.raw = self._raw_from_ui()
 
     def _save_state(self):
         self._collect_settings()
         s = self.settings
         self.store.setValue("job", json.dumps({
             "color": s.color.to_dict(), "frame": asdict(s.frame), "output": asdict(s.output),
-            "sheet": asdict(s.sheet),
+            "sheet": asdict(s.sheet), "raw": asdict(s.raw),
         }))
         self.store.setValue("input_dir", self.input_edit.text())
         self.store.setValue("output_dir", self.output_edit.text())
@@ -1151,6 +1195,7 @@ class MainWindow(QMainWindow):
         known = {s.path for s in sources}
         sources += [SourceFile(p) for p in self.extra_files if p not in known]
         self.sources = sources
+        self._update_raw_card()
         self.file_list.blockSignals(True)
         self.file_list.clear()
         self.items.clear()
@@ -1260,7 +1305,7 @@ class MainWindow(QMainWindow):
             if key not in self.pending_previews:
                 self.pending_previews.add(key)
                 edited = self.settings.replacements.get(key)
-                job = PreviewJob(src.path, Path(edited) if edited else None)
+                job = PreviewJob(src.path, Path(edited) if edited else None, self.settings.raw, self._raw_generation)
                 job.signals.done.connect(self._preview_loaded)
                 self.pool.start(job)
             if not self.canvas.image:
@@ -1311,10 +1356,16 @@ class MainWindow(QMainWindow):
             self.canvas.set_image(pil_to_qimage(img), crop, offset)
             self.canvas.set_edit(photo, lock)
         self.frame_edit_btn.setVisible(bool(photo and crop))
-        self.size_label.setText(f"{base.width}×{base.height}" if photo else "")
+        if photo:
+            sw, sh = base.info.get("source_size", base.size)
+            self.size_label.setText(f"{sw}×{sh}")
+        else:
+            self.size_label.setText("")
 
-    def _preview_loaded(self, key: str, img, err: str):
+    def _preview_loaded(self, key: str, img, err: str, generation: int = 0):
         self.pending_previews.discard(key)
+        if generation != self._raw_generation and Path(key).suffix.lower() in RAW_EXTS:
+            return   # the RAW sliders moved: a newer development is already on its way
         if img is None:
             self.preview_errors[key] = err
         else:
@@ -1415,6 +1466,45 @@ class MainWindow(QMainWindow):
     def _wb_reset(self):
         self._wb = (1.0, 1.0, 1.0)
         self._color_changed()
+
+    # ---- camera RAW: automatic development
+    def _raw_from_ui(self) -> RawSettings:
+        return RawSettings(
+            auto=self.raw_sliders["raw_auto"].value() if self.raw_auto_check.isChecked() else 0,
+            sharpen=self.raw_sliders["raw_sharpen"].value(),
+            denoise=self.raw_sliders["raw_denoise"].value(),
+            engine=self.raw_engine_combo.currentData() or "native",
+        )
+
+    def _show_raw(self, r: RawSettings):
+        widgets = [self.raw_auto_check, self.raw_engine_combo, *self.raw_sliders.values()]
+        for w in widgets:
+            w.blockSignals(True)
+        self.raw_auto_check.setChecked(bool(r.auto))
+        self.raw_sliders["raw_auto"].set_value(r.auto, silent=True)
+        self.raw_sliders["raw_sharpen"].set_value(r.sharpen, silent=True)
+        self.raw_sliders["raw_denoise"].set_value(r.denoise, silent=True)
+        self.raw_engine_combo.setCurrentIndex(max(0, self.raw_engine_combo.findData(r.engine)))
+        for w in widgets:
+            w.blockSignals(False)
+        self.raw_sliders["raw_auto"].setEnabled(self.raw_auto_check.isChecked())
+        self._raw_ui_ready = True
+
+    def _raw_changed(self, *_):
+        self.settings.raw = self._raw_from_ui()
+        self._raw_generation += 1
+        self.raw_sliders["raw_auto"].setEnabled(self.raw_auto_check.isChecked())
+        # The preview holds the already-developed picture: drop RAW previews so they are made again.
+        for key in [k for k in list(self.preview_cache) if Path(k).suffix.lower() in RAW_EXTS]:
+            self.preview_cache.pop(key, None)
+            self.preview_errors.pop(key, None)
+            self.pending_previews.discard(key)
+        self._schedule_preview()
+
+    def _update_raw_card(self):
+        card = self.cards.get("raw")
+        if card:
+            card.setVisible(any(s.path.suffix.lower() in RAW_EXTS for s in self.sources))
 
     def _apply_to_all(self):
         """Make the current photo's colour the setting for every photo."""
@@ -1539,7 +1629,7 @@ class MainWindow(QMainWindow):
             if key not in self.pending_previews:
                 self.pending_previews.add(key)
                 edited = s.replacements.get(key)
-                job = PreviewJob(src.path, Path(edited) if edited else None)
+                job = PreviewJob(src.path, Path(edited) if edited else None, self.settings.raw, self._raw_generation)
                 job.signals.done.connect(self._preview_loaded)
                 self.pool.start(job)
         if missing:
