@@ -1,0 +1,62 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kopitehnik-converter"
+dynamic = ["version"]
+description = "Convert, develop, lay out and print photos and documents on Windows: RAW auto-development, ICC colour, print sheets, PDF editor with local scan recognition, and an MCP server for AI agents."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "AGPL-3.0-only"
+license-files = ["LICENSE"]
+authors = [{ name = "Ildar Gaisin (Gaisin Ildar Vilsurovich)" }]
+keywords = ["photo", "raw", "batch-conversion", "print", "pdf", "ocr", "mcp"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Win32 (MS Windows)",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Multimedia :: Graphics :: Editors",
+]
+
+# Runtime dependencies. CI installs this file (`pip install -e ".[dev]"`), so versions
+# live here only; README and CONTRIBUTING point to it instead of repeating the list.
+dependencies = [
+    "PySide6",
+    "pillow",
+    "pillow-heif",
+    "openpyxl",
+    "pymupdf<2",
+    "rapidocr",
+    "opencv-python",
+    "rawpy",          # LibRaw: camera RAW decoding and development
+    "numpy",
+]
+
+[project.optional-dependencies]
+dev = ["pyinstaller>=6"]
+
+[project.scripts]
+kopitehnik-converter = "app:main"
+
+[project.urls]
+Homepage = "https://ildargiv.github.io/kopitehnik-converter/"
+Repository = "https://github.com/ildargiv/kopitehnik-converter"
+Changelog = "https://github.com/ildargiv/kopitehnik-converter/blob/main/CHANGELOG.md"
+Issues = "https://github.com/ildargiv/kopitehnik-converter/issues"
+
+[tool.setuptools]
+py-modules = ["app"]
+
+[tool.setuptools.packages.find]
+include = ["core*", "ui*", "assets*"]
+
+[tool.setuptools.package-data]
+assets = ["*.png", "*.ico", "ocr_models/*.onnx"]
+
+[tool.setuptools.dynamic]
+# The single source of the version is core/version.py.
+version = { attr = "core.version.VERSION" }

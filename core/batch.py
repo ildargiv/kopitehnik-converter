@@ -15,7 +15,7 @@ from typing import Callable
 from .imaging import EXTENSIONS, ColorSettings, JobSettings, apply_color, apply_frame, save_image, save_images
 from .office import OFFICE_EXTS, cached_pdf
 from .sheet import compose, fit_photo, geometry, photo_area
-from .loaders import ARCHIVE_EXTS, SUPPORTED_EXTS, LoadError, is_photo, load_pages
+from .loaders import ARCHIVE_EXTS, RAW_EXTS, SUPPORTED_EXTS, LoadError, is_photo, load_pages
 
 
 @dataclass
@@ -42,7 +42,8 @@ def scan_folder(folder: Path) -> list[SourceFile]:
         dirnames[:] = sorted(d for d in dirnames if not d.startswith("."))
         for name in sorted(filenames, key=str.lower):
             p = Path(dirpath) / name
-            if p.suffix.lower() in wanted and not name.startswith("~$"):
+            # Hidden files are service files: office locks (~$), Android trash (.trashed-).
+            if p.suffix.lower() in wanted and not name.startswith((".", "~$")):
                 found.append(SourceFile(p, folder))
     return found
 
@@ -111,7 +112,7 @@ def process_file(path: Path, settings: JobSettings, dpi: int | None = None, read
     """Load ``path`` (or the edited copy ``read_from``) and apply frame and colour, as conversion does."""
     s = settings
     dpi = dpi or s.output.dpi
-    pages = load_pages(read_from or path, dpi=dpi)
+    pages = load_pages(read_from or path, dpi=dpi, raw=s.raw)
     offset = s.offsets.get(str(path), (0.0, 0.0))
     frame = s.frame if is_photo(path) else replace(s.frame, ratio="original")
     angle, crop = s.angles.get(str(path), 0.0), s.crops.get(str(path))
@@ -150,6 +151,10 @@ class Batch:
         # Called once per converted or failed file: (label, ok, pages or error text)
         self.on_file = on_file or (lambda label, ok, info: None)
         self.workers = workers or max(1, min(6, (os.cpu_count() or 2) - 1))
+        # A 45-100 MP RAW decoded in several threads at once exhausts memory:
+        # keep the parallel batch, but with fewer workers when RAW files are in it.
+        if any(f.path.suffix.lower() in RAW_EXTS for f in files):
+            self.workers = min(self.workers, 3)
         self._stop = threading.Event()
         self._names_lock = threading.Lock()
         self._used_names: set[str] = set()
@@ -218,7 +223,7 @@ class Batch:
                 shutil.copyfile(ready, target)
                 self._pdf_parts[index] = target
                 return 1
-        pages = load_pages(self.source_path(src), dpi=s.output.dpi)
+        pages = load_pages(self.source_path(src), dpi=s.output.dpi, raw=s.raw)
         if not pages:
             raise LoadError("в файле нет страниц")
         offset = s.offsets.get(str(src.path), (0.0, 0.0))

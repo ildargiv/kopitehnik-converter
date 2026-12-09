@@ -2,6 +2,8 @@ __pycache__/
 *.pyc
 build/
 dist/
+*.egg-info/
+.venv/
 tools/installer/payload/
 *.exe
 *.apk

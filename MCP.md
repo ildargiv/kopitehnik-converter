@@ -42,7 +42,7 @@ claude mcp add converter -- "C:\Users\<имя>\AppData\Local\Programs\KopiTehnik
 ```
 
 ### Из исходников
-`command`: `python`, `args`: `["<папка>\app.py", "--mcp"]` (нужны PySide6, pillow, pillow-heif, openpyxl, pymupdf).
+`command`: `python`, `args`: `["<папка>\app.py", "--mcp"]` (нужны PySide6, pillow, pillow-heif, openpyxl, pymupdf; для RAW ещё rawpy).
 
 ## Инструменты
 
@@ -50,8 +50,8 @@ claude mcp add converter -- "C:\Users\<имя>\AppData\Local\Programs\KopiTehnik
 |---|---|
 | `app_info` | форматы, раскладки листов, бумага, найденные Office/LibreOffice и принтеры (вызывать первым) |
 | `list_files` | поддерживаемые файлы в папке |
-| `inspect_file` | размеры, dpi, страницы, яркость и контраст в числах |
-| `convert` | JPEG/PNG/TIFF/PDF, кадр (3:2, 4:3, 7:5, 1:1, A4, свой размер в см/мм/дюймах), поворот, зеркало, цвет, архивы |
+| `inspect_file` | размеры, dpi, страницы, яркость и контраст в числах; для RAW ещё камера, ISO, выдержка, диафрагма |
+| `convert` | JPEG/PNG/TIFF/PDF и RAW (DNG/Ultra RAW, CR3, NEF, ARW и др.), кадр (3:2, 4:3, 7:5, 1:1, A4, свой размер в см/мм/дюймах), поворот, зеркало, цвет, автоулучшение RAW, архивы |
 | `make_sheet` | несколько фото на листе: 10×15 и 9×12 на A4, документы 3×4, 3,5×4,5, 4×6, контрольный лист, своя сетка или размер |
 | `preview` | готовая страница или лист картинкой плюс числа |
 | `pdf_info`, `pdf_get_text`, `pdf_find_text` | страницы PDF, текст по строкам с координатами, шрифтом и цветом, поиск |
@@ -60,6 +60,8 @@ claude mcp add converter -- "C:\Users\<имя>\AppData\Local\Programs\KopiTehnik
 | `list_printers`, `print_files` | печать: принтер, бумага, ориентация, копии, листы, цвет или ч/б, масштаб; `printer: "pdf"` пишет в файл, `dry_run` только считает листы |
 
 Цвет задаётся числами от −100 до 100: `brightness`, `contrast`, `saturation`, `gamma` (средние тона), `red`, `green`, `blue`, `cyan`, `magenta`, `yellow`, плюс `auto` 0..100 (автокоррекция) и `wb` (баланс белого). Координаты в PDF это пункты (1/72 дюйма) от левого верхнего угла страницы.
+
+RAW разрабатывается автоматически: `raw_auto` 0..100 (по умолчанию 85 — экспозиция, светотень, баланс и насыщенность по самому кадру), `raw_sharpen` 0..100 (25), `raw_denoise` 0..100 (0), `raw_engine` = `native` (LibRaw внутри программы) или `lightcraft` (внешний lightcraft-cli.exe). `raw_auto: 0` оставляет только декодирование.
 
 Исходные файлы не меняются. `print_files` без `dry_run` и без `printer: "pdf"` печатает на бумаге по-настоящему, поэтому клиент обычно спрашивает подтверждение.
 

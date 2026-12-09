@@ -95,11 +95,25 @@ class OutputSettings:
 
 
 @dataclass
+class RawSettings:
+    """Development of camera RAW files (0 = leave the decoder alone)."""
+
+    auto: int = 85       # 0..100: automatic exposure, filmic curve and colour balance
+    sharpen: int = 25    # 0..100: unsharp mask after development
+    denoise: int = 0     # 0..100: colour-noise reduction (keeps detail sharp)
+    engine: str = "native"   # native (rawpy/LibRaw) or lightcraft (lightcraft-cli)
+
+    def is_neutral(self) -> bool:
+        return not (self.auto or self.sharpen or self.denoise)
+
+
+@dataclass
 class JobSettings:
     color: ColorSettings = field(default_factory=ColorSettings)
     frame: FrameSettings = field(default_factory=FrameSettings)
     output: OutputSettings = field(default_factory=OutputSettings)
     sheet: SheetSettings = field(default_factory=SheetSettings)
+    raw: RawSettings = field(default_factory=RawSettings)
     # Per-file crop offsets chosen by dragging in the preview: str(path) -> (x, y) in -1..1
     offsets: dict[str, tuple[float, float]] = field(default_factory=dict)
     # Per-file colour settings that replace ``color`` for that file only.

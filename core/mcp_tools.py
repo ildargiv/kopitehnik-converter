@@ -13,8 +13,8 @@ from pathlib import Path
 from . import pdftools
 from .batch import Batch, SourceFile, final_pages, scan_folder
 from .imaging import (EXTENSIONS, RATIOS, SIZE_PRESETS, UNIT_TO_INCH, ColorSettings, FrameSettings, JobSettings,
-                      OutputSettings)
-from .loaders import ARCHIVE_EXTS, HEIF_SUPPORTED, RASTER_EXTS, SUPPORTED_EXTS, LoadError, load_pages
+                      OutputSettings, RawSettings)
+from .loaders import ARCHIVE_EXTS, HEIF_SUPPORTED, RASTER_EXTS, RAW_EXTS, SUPPORTED_EXTS, LoadError, load_pages
 from .mcp_server import Context, Tool, ToolError
 from .sheet import PAPERS as SHEET_PAPERS
 from .sheet import PRESETS, SheetSettings, apply_preset, geometry
@@ -103,6 +103,15 @@ OUTPUT_PROPS = {
     "merge_pdf": _bool("PDF: склеить всё в один файл all.pdf"),
     "keep_structure": _bool("Повторить вложенные папки источника в результате (по умолчанию true)"),
 }
+
+RAW_PROPS = {
+    "raw_auto": _int("RAW: сила автоулучшения 0..100 (по умолчанию 85; 0 только декодирование)", minimum=0, maximum=100),
+    "raw_sharpen": _int("RAW: резкость 0..100 (по умолчанию 25)", minimum=0, maximum=100),
+    "raw_denoise": _int("RAW: шумоподавление цвета 0..100 (по умолчанию 0)", minimum=0, maximum=100),
+    "raw_engine": {"type": "string", "enum": ["native", "lightcraft"],
+                   "description": "RAW: native (LibRaw/rawpy) или lightcraft (lightcraft-cli.exe)"},
+}
+PROCESSING_PROPS.update(RAW_PROPS)
 
 
 # --------------------------------------------------------------------------- argument handling
@@ -202,7 +211,15 @@ def build_settings(args: dict) -> JobSettings:
         raise ToolError("rotate: 0, 90, 180 или 270")
     frame.rotate = rot
     frame.mirror_h, frame.mirror_v = bool(args.get("mirror_h", False)), bool(args.get("mirror_v", False))
-    return JobSettings(color=_color(args.get("color")), frame=frame, output=out, sheet=_sheet(args.get("sheet")))
+    engine = str(args.get("raw_engine", "native")).lower()
+    if engine not in ("native", "lightcraft"):
+        raise ToolError("raw_engine: native или lightcraft")
+    raw = RawSettings(auto=max(0, min(100, int(args.get("raw_auto", 85)))),
+                      sharpen=max(0, min(100, int(args.get("raw_sharpen", 25)))),
+                      denoise=max(0, min(100, int(args.get("raw_denoise", 0)))),
+                      engine=engine)
+    return JobSettings(color=_color(args.get("color")), frame=frame, output=out, sheet=_sheet(args.get("sheet")),
+                       raw=raw)
 
 
 def _snapshot(folder: Path) -> dict[str, float]:
@@ -229,6 +246,7 @@ def image_stats(img) -> dict:
 
 def app_info(args, ctx) -> dict:
     from . import office
+    from . import raw as rawmod
     from .printjob import PAPERS as PRINT_PAPERS
     from .printjob import printers
     progs = office.detect()
@@ -236,6 +254,9 @@ def app_info(args, ctx) -> dict:
     return {
         "program": "КопиТехник Конвертор", "version": VERSION,
         "input_formats": sorted(e.lstrip(".") for e in SUPPORTED_EXTS), "archives": sorted(e.lstrip(".") for e in ARCHIVE_EXTS),
+        "raw_formats": sorted(e.lstrip(".") for e in RAW_EXTS), "raw_supported": rawmod.available(),
+        "raw_auto": {"enabled_by_default": True, "strength": 85, "params": ["raw_auto", "raw_sharpen", "raw_denoise", "raw_engine"],
+                     "note": "RAW разрабатывается автоматически: экспозиция, кривая, баланс, вибрация, резкость"},
         "output_formats": list(EXTENSIONS), "heic_supported": HEIF_SUPPORTED, "pdf_editing": progs.pymupdf,
         "office": {"word": progs.word, "powerpoint": progs.powerpoint, "excel": progs.excel,
                    "libreoffice": progs.libreoffice or None, "note": "документы Word/Excel/PowerPoint конвертируются, "
@@ -277,6 +298,13 @@ def inspect_file(args, ctx) -> dict:
             return info
         except pdftools.PdfToolError:
             pass
+    if ext in RAW_EXTS:
+        from . import raw as rawmod
+        try:
+            info.update(rawmod.metadata(p))
+            info["raw"] = True
+        except rawmod.RawError as exc:
+            info["raw_error"] = str(exc)
     from PIL import Image
     if ext in RASTER_EXTS:
         with Image.open(p) as im:
@@ -285,7 +313,9 @@ def inspect_file(args, ctx) -> dict:
                         icc_profile=bool(im.info.get("icc_profile")), frames=getattr(im, "n_frames", 1))
             dpi = max(im.info["dpi"]) if im.info.get("dpi") else 300
             info["print_size_cm_at_file_dpi"] = [round(im.width / dpi * 2.54, 1), round(im.height / dpi * 2.54, 1)]
-    pages = load_pages(p, dpi=int(args.get("dpi", 100)), preview_size=800 if ext in RASTER_EXTS else None)
+    pages = load_pages(p, dpi=int(args.get("dpi", 100)),
+                       preview_size=800 if ext in RASTER_EXTS or ext in RAW_EXTS else None,
+                       raw=build_settings(args).raw if ext in RAW_EXTS else None)
     if pages:
         info["pages_loaded"] = len(pages)
         info["stats"] = image_stats(pages[0])
@@ -316,6 +346,8 @@ def convert(args, ctx) -> dict:
 
 def _describe(s: JobSettings) -> dict:
     d = {"format": s.output.fmt, "dpi": s.output.dpi, "ratio": s.frame.ratio}
+    if s.raw.auto or s.raw.sharpen or s.raw.denoise:
+        d["raw"] = {"auto": s.raw.auto, "sharpen": s.raw.sharpen, "denoise": s.raw.denoise, "engine": s.raw.engine}
     if s.sheet.enabled:
         d["sheet"] = {"paper": s.sheet.paper, "landscape": s.sheet.landscape, "photos_per_sheet": s.sheet.per_sheet}
     return d
@@ -520,10 +552,12 @@ def build_tools() -> list[Tool]:
              "Вызовите первым.", _obj({}), app_info, True),
         Tool("list_files", "Найти все поддерживаемые файлы в папке (с вложенными).",
              _obj({"folder": _str("Папка"), "limit": _int("Сколько показать (по умолчанию 500)")}, ["folder"]), list_files, True),
-        Tool("inspect_file", "Сведения о файле: размеры, dpi, страницы, цвет в числах (яркость, контраст, тёмные и светлые доли).",
+        Tool("inspect_file", "Сведения о файле: размеры, dpi, страницы, камера/ISO/выдержка для RAW, цвет в числах "
+             "(яркость, контраст, тёмные и светлые доли).",
              _obj({"path": _str("Путь к файлу")}, ["path"]), inspect_file, True),
-        Tool("convert", "Конвертировать фото и документы в JPEG, PNG, TIFF или PDF с кадрированием, поворотом, коррекцией цвета "
-             "и, при желании, раскладкой на листы. Исходные файлы не меняются.",
+        Tool("convert", "Конвертировать фото (включая RAW/Ultra RAW: DNG, CR3, NEF, ARW и др.) и документы в JPEG, PNG, "
+             "TIFF или PDF с кадрированием, поворотом, коррекцией цвета, автоулучшением RAW и, при желании, раскладкой "
+             "на листы. Исходные файлы не меняются.",
              _obj(convert_props, ["out_dir"]), convert),
         Tool("make_sheet", "Расположить несколько фото на одном листе (фото 10x15 и 9x12 на A4, документы 3x4, 3.5x4.5, 4x6, "
              "контрольный лист или своя сетка/размер). Результат: листы sheet_001.jpg или sheets.pdf.",

@@ -17,6 +17,11 @@ Convert photos and documents to JPG/PNG/TIFF/PDF, lay out multi-photo print shee
 
 *Screenshots were made with generated test images.*
 
+## What is new in 3.6
+- **Camera RAW:** DNG/Ultra RAW, CR2/CR3, NEF, ARW, RAF, ORF, RW2, PEF and more than 30 formats, developed automatically (exposure from the frame, filmic highlights, colour balance, vibrance, sharpening, colour-noise control) with a live preview and a RAW card in the window.
+- **RAW everywhere:** batch conversion and MCP (`raw_auto`, `raw_sharpen`, `raw_denoise`, `raw_engine`), camera metadata in `inspect_file`, and a LightCraft CLI fallback for cameras the bundled LibRaw does not know.
+- **Memory-aware batches:** RAW jobs use fewer threads so 50–100 MP files do not exhaust RAM.
+
 ## What is new in 3.0
 - **Scan recognition inside the PDF editor.** Press "Recognize scan" (also for JPG, PNG, TIFF). The scan is straightened, cropped to the sheet and cleaned of noise and shadows; lines are recognized (Russian and English, locally, no internet or cloud, RapidOCR with PaddleOCR models bundled) and become ordinary editor blocks you can edit, move and add. While a line is untouched you see the scan image and the text sits as an invisible searchable layer; an edited line covers the old one in white.
 - **Requisites check.** Highlights in yellow what looks doubtful: Russian tax and registration numbers by checksum, bank codes and accounts, impossible dates, amount in digits vs in words, Latin mixed with Cyrillic, a letter instead of a digit. The "Doubtful" button and Tab step through them, "All correct" clears the mark.
@@ -30,8 +35,9 @@ Convert photos and documents to JPG/PNG/TIFF/PDF, lay out multi-photo print shee
 
 ## Why a photo lab needs it
 A typical day: a customer brings a flash drive with phone HEIC, PSD, scans, Word and PDF. Everything must be made uniform, colour-corrected, laid out on 10x15 sheets or ID-photo sheets, given cut marks and sent to the printer. Converter does it in one program and one pass over the folder.
-- **Any input:** JPG, PNG, WebP, BMP, GIF, TIFF, HEIC, PSD, PDF, SVG, TXT, HTML, XLSX, ZIP archives (RAR and 7z with 7-Zip or WinRAR installed), Word, PowerPoint and Excel through Microsoft Office or LibreOffice.
+- **Any input:** JPG, PNG, WebP, BMP, GIF, TIFF, HEIC, PSD, PDF, SVG, TXT, HTML, XLSX, ZIP archives (RAR and 7z with 7-Zip or WinRAR installed), camera RAW (DNG/Ultra RAW, CR2/CR3, NEF, ARW, RAF, ORF, RW2, PEF and more), Word, PowerPoint and Excel through Microsoft Office or LibreOffice.
 - **Colour:** auto-correction, white-balance picker, brightness, contrast, saturation, midtones, separate red, green, blue, cyan, magenta and yellow. The embedded ICC profile is honoured and converted to sRGB.
+- **RAW development:** a camera RAW is dark and flat until developed, so it is developed automatically: exposure from the frame itself, a filmic highlight shoulder, gentle colour balance, vibrance and sharpening. Strength, sharpening and colour-noise reduction are adjustable; the preview shows the result at once, the full frame is developed on conversion. Files no LibRaw build knows can be handed to an installed LightCraft command line.
 - **Print sheet:** ready layouts (10x15 and 9x12 photos on A4, 3x4, 3.5x4.5 and 4x6 ID photos, contact sheet), custom grid or size, margins, gap, copies, rotation to fit the cell, cut marks, captions.
 - **Crop:** 3:2, 4:3, 5:4, 7:5, 1:1, 16:9, A4 and custom size in cm, mm or inches, mouse frame, tilt, rotate, mirror.
 - **Print:** sheet preview on paper, printer choice and its properties, paper A3, A4, A5, A6, 10x15, 13x18, 15x21, 20x30, Letter, margins, copies, page range, colour or B/W, "fit", "fill without margins" or real size by dpi.
@@ -57,13 +63,13 @@ The interface is available in 8 languages (Russian, English, Spanish, German, Fr
 The installer is built by GitHub Actions from the open source ([workflow](.github/workflows/release.yml)); the release carries `SHA256SUMS.txt` and a build attestation. Check the hash: `certutil -hashfile KopiTehnik-Converter-Setup.exe SHA256`. The file is not signed yet (a free SignPath application is in preparation), so SmartScreen may show "Unknown publisher": "More info", then "Run anyway".
 
 ## Run from source
-Python 3.10 or newer is required.
+Python 3.12 or newer is required.
 
-    pip install PySide6 pillow pillow-heif openpyxl "pymupdf<2" rapidocr opencv-python
+    pip install -e .
     python app.py
 
 ## Build the exe
-    pip install pyinstaller
+    pip install -e ".[dev]"
     pyinstaller converter.spec        # result in dist\Converter.exe
 
 A full build with its own LibreOffice (works on computers without Office; folder about 850 MB, zip about 380 MB):

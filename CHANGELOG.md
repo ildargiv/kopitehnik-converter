@@ -4,6 +4,7 @@ Notes for every version are on the [Releases page](https://github.com/ildargiv/k
 
 | Version | Date |
 |---|---|
+| [3.6.0](https://github.com/ildargiv/kopitehnik-converter/releases/tag/v3.6.0) | 2026-12-09 |
 | [3.5.2](https://github.com/ildargiv/kopitehnik-converter/releases/tag/v3.5.2) | 2026-10-20 |
 | [3.5.1](https://github.com/ildargiv/kopitehnik-converter/releases/tag/v3.5.1) | 2026-10-20 |
 | [3.4](https://github.com/ildargiv/kopitehnik-converter/releases/tag/v3.4) | 2026-10-18 |
