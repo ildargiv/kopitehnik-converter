@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KopiTehnik Converter</title>
+<meta name="description" content="KopiTehnik Converter in your browser: develop camera RAW, correct colour, lay out print sheets. The same development math as the Windows program, running locally — photos are never uploaded.">
+<link rel="canonical" href="https://ildargiv.github.io/kopitehnik-converter/demo/">
+<link rel="icon" href="../images/main.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app" id="root">
+
+  <!-- ============================== header ============================== -->
+  <header class="header" id="header">
+    <div class="logo" aria-hidden="true">К</div>
+    <div class="titles">
+      <div class="appTitle" id="appTitle">
+        <span class="brand" id="appBrand">KopiTehnik</span>
+        <span class="tail" id="appTail">Converter</span>
+      </div>
+      <div class="appSubtitle" id="appSubtitle" data-i="appSubtitle"></div>
+    </div>
+    <span class="spacer"></span>
+
+    <button type="button" id="programsBtn" data-i="programs"></button>
+    <button type="button" id="aboutBtn" data-i="about"></button>
+
+    <select id="lang" aria-label="Language">
+      <option value="en">English</option>
+      <option value="ru">Русский</option>
+    </select>
+    <button type="button" class="iconGhost themeBtn" id="theme" aria-label="Theme" data-i="theme_toggle" data-i-attr="aria-label">◐</button>
+  </header>
+
+  <!-- ============================== body ============================== -->
+  <div class="bodyWrap">
+    <div class="splitter" id="splitter">
+
+      <!-- ------------------------------ left sidebar ------------------------------ -->
+      <aside class="sidebar" id="sidebar"><div class="sidebarInner">
+
+        <!-- Source -->
+        <section class="card" id="card-source">
+          <div class="cardHeader"><span class="cardTitle" data-i="card_source"></span>
+            <span class="headerTools"></span></div>
+          <div class="cardBody">
+            <div class="pathRow">
+              <input type="text" id="inputPath" data-i="input_placeholder" data-i-attr="placeholder" disabled>
+              <button type="button" class="iconButton folderBtn" id="browseInput" title="Choose folder" data-i="browse" data-i-attr="title" data-i-target="title">📁</button>
+            </div>
+            <div class="btnRow">
+              <button type="button" id="addFiles" data-i="add_files"></button>
+              <button type="button" id="clearFiles" data-i="clear_files"></button>
+              <span class="spacer"></span>
+              <button type="button" class="iconGhost" id="rescan" data-i="rescan" data-i-attr="title" data-i-target="title">↻</button>
+            </div>
+            <div class="hint" id="foundLabel" data-i="found_label"></div>
+          </div>
+        </section>
+
+        <!-- Output -->
+        <section class="card" id="card-output">
+          <div class="cardHeader"><span class="cardTitle" data-i="card_output"></span>
+            <span class="headerTools">
+              <button type="button" class="iconGhost lockedField" id="openOutput" data-locked="open_output" data-i="open_output" data-i-attr="title" data-i-target="title">📂</button>
+            </span></div>
+          <div class="cardBody">
+            <div class="pathRow">
+              <input type="text" id="outputPath" data-i="output_placeholder" data-i-attr="placeholder" disabled>
+              <button type="button" class="iconButton folderBtn" id="browseOutput" data-i="browse" data-i-attr="title" data-i-target="title">📁</button>
+            </div>
+
+            <!-- output format -->
+            <div class="segment" id="formatSeg" role="radiogroup" data-i="format" data-i-attr="aria-label">
+              <button type="button" data-value="jpeg" class="checked" data-i="format_jpeg">JPEG</button>
+              <button type="button" data-value="png" data-i="format_png">PNG</button>
+              <button type="button" data-value="tiff" id="formatTiff" data-i="format_tiff">TIFF</button>
+              <button type="button" data-value="pdf" id="formatPdf" data-i="format_pdf">PDF</button>
+            </div>
+            <input type="hidden" id="format" value="jpeg">
+
+            <!-- JPG quality -->
+            <div class="sliderRow" id="qualityRow">
+              <div class="sliderTop"><span class="label" data-i="quality"></span><span class="value" id="qualityVal">95</span></div>
+              <input type="range" id="quality" min="60" max="100" step="1" value="95">
+            </div>
+
+            <!-- resolution -->
+            <div class="fieldRow">
+              <span class="label" data-i="doc_dpi"></span><span class="spacer"></span>
+              <select id="dpi">
+                <option value="150">150 dpi</option>
+                <option value="200">200 dpi</option>
+                <option value="300" selected>300 dpi</option>
+                <option value="400">400 dpi</option>
+                <option value="600">600 dpi</option>
+              </select>
+            </div>
+
+            <label class="check"><input type="checkbox" id="keepStructure"><span data-i="keep_structure"></span></label>
+            <label class="check"><input type="checkbox" id="mergePdf"><span data-i="merge_pdf"></span></label>
+            <div class="hint" id="pdfHint" data-i="pdf_hint"></div>
+
+            <!-- print sheet -->
+            <label class="check" id="sheetCheckLabel"><input type="checkbox" id="sheetCheck"><span data-i="sheet_enable"></span></label>
+            <div class="sheetBox" id="sheetBox" hidden>
+
+              <!-- our working layout picker, styled like the app's combo -->
+              <div class="fieldRow"><span class="label" data-i="sheet_preset"></span><span class="spacer"></span>
+                <select id="preset">
+                  <option value="10x15" data-i-opt="preset10"></option>
+                  <option value="9x12" data-i-opt="preset9"></option>
+                  <option value="contact" data-i-opt="presetContact"></option>
+                </select></div>
+
+              <div class="fieldRow"><span class="label" data-i="sheet_paper"></span><span class="spacer"></span>
+                <select id="sheetPaper" class="lockedField" data-locked="sheet_paper" disabled><option>A4</option></select></div>
+
+              <div class="grid2 lockedField" data-locked="sheet_grid">
+                <span class="label" data-i="sheet_grid"></span>
+                <input type="number" disabled value="2" min="1" max="10"><span class="x">×</span><input type="number" disabled value="2" min="1" max="10">
+              </div>
+
+              <label class="check lockedField" data-locked="sheet_fixed"><input type="checkbox" disabled><span data-i="sheet_fixed"></span></label>
+              <div class="grid2 lockedField" data-locked="sheet_fixed">
+                <input type="number" disabled value="9"><span class="x">×</span><input type="number" disabled value="12">
+              </div>
+              <div class="fieldRow lockedField" data-locked="sheet_copies"><span class="label" data-i="sheet_copies"></span><span class="spacer"></span>
+                <input type="number" disabled value="1" style="width:56px" class="numInput"></div>
+              <div class="fieldRow lockedField" data-locked="sheet_margin"><span class="label" data-i="sheet_margin"></span><span class="spacer"></span>
+                <input type="number" disabled value="3" style="width:96px" class="numInput"></div>
+              <div class="fieldRow lockedField" data-locked="sheet_gap"><span class="label" data-i="sheet_gap"></span><span class="spacer"></span>
+                <input type="number" disabled value="2" style="width:96px" class="numInput"></div>
+
+              <label class="check lockedField" data-locked="sheet_landscape"><input type="checkbox" disabled><span data-i="sheet_landscape"></span></label>
+              <label class="check lockedField" data-locked="sheet_fill"><input type="checkbox" disabled><span data-i="sheet_fill"></span></label>
+              <label class="check lockedField" data-locked="sheet_rotate"><input type="checkbox" disabled checked><span data-i="sheet_rotate"></span></label>
+              <label class="check lockedField" data-locked="sheet_marks"><input type="checkbox" disabled><span data-i="sheet_marks"></span></label>
+              <label class="check" id="captionsLabel"><input type="checkbox" id="captions"><span data-i="sheet_captions"></span></label>
+
+              <!-- browser-only extra: sheet preview + direct download -->
+              <div class="hint" id="sheetHint" data-i="sheet_hint"></div>
+              <h3 class="miniTitle" data-i="previewH"></h3>
+              <canvas id="sheetView" class="sheetview"></canvas>
+              <div class="btnRow">
+                <button type="button" id="saveSheet" data-i="saveSheet"></button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Frame -->
+        <section class="card" id="card-frame">
+          <div class="cardHeader"><span class="cardTitle" data-i="card_frame"></span></div>
+          <div class="cardBody">
+            <div class="fieldRow"><span class="label" data-i="ratio"></span><span class="spacer"></span>
+              <select id="ratio" class="lockedField" data-locked="ratio" disabled style="min-width:170px"><option data-i="ratio_original">No crop</option></select></div>
+            <div class="fieldRow"><span class="label" data-i="size_preset"></span><span class="spacer"></span>
+              <select id="sizePreset" class="lockedField" data-locked="size_preset" disabled><option>—</option></select></div>
+            <div class="grid3 lockedField" data-locked="size">
+              <input type="number" disabled value="10"><span class="x">×</span><input type="number" disabled value="15">
+              <select disabled><option>cm</option></select></div>
+            <div class="segment lockedField" data-locked="fit">
+              <button type="button" class="checked" data-i="fit_crop"></button>
+              <button type="button" data-i="fit_fit"></button></div>
+            <div class="fieldRow lockedField" data-locked="fill_color"><span class="label" data-i="fill_color"></span><span class="spacer"></span>
+              <select disabled><option data-i="fill_white"></option></select></div>
+            <div class="hint" id="pxLabel"></div>
+            <div class="segment lockedField" data-locked="orient">
+              <button type="button" class="checked" data-i="orient_auto"></button>
+              <button type="button" data-i="orient_landscape"></button>
+              <button type="button" data-i="orient_portrait"></button></div>
+            <div class="btnRow">
+              <span class="label" data-i="rotate"></span><span class="value" id="rotateValue">0°</span><span class="spacer"></span>
+              <button type="button" class="sqBtn" id="rotateLeft" title="Rotate left" data-i="rotate_left" data-i-attr="title">↺</button>
+              <button type="button" class="sqBtn" id="rotateRight" title="Rotate right" data-i="rotate_right" data-i-attr="title">↻</button>
+              <button type="button" class="sqBtn" id="mirrorH" title="Flip horizontally" data-i="mirror_h" data-i-attr="title">↔</button>
+              <button type="button" class="sqBtn" id="mirrorV" title="Flip vertically" data-i="mirror_v" data-i-attr="title">⇅</button></div>
+            <div class="sliderRow lockedField" data-locked="tilt">
+              <div class="sliderTop"><span class="label" data-i="tilt"></span><span class="value">0°</span></div>
+              <input type="range" disabled min="-45" max="45" value="0"></div>
+            <div class="btnRow">
+              <button type="button" class="lockedField" data-locked="undo_action" data-i="undo_action"></button>
+              <button type="button" class="lockedField" data-locked="redo_action" data-i="redo_action"></button></div>
+            <button type="button" class="lockedField full" data-locked="crop_big" data-i="crop_big"></button>
+            <div class="hint" data-i="frame_hint"></div>
+          </div>
+        </section>
+
+      </div></aside>
+
+      <!-- ------------------------------ workspace ------------------------------ -->
+      <main class="workspace" id="workspaceMain">
+        <!-- retained id for smoke tests -->
+        <span id="workspace" hidden></span>
+        <section class="previewFrame" id="previewFrame">
+          <div class="bar">
+            <button type="button" class="iconGhost" id="prevBtn" title="Previous">‹</button>
+            <button type="button" class="iconGhost" id="nextBtn" title="Next">›</button>
+            <span class="spacer6"></span>
+            <span class="fileName" id="fileName"></span>
+            <span class="muted" id="counterLabel"></span>
+            <span class="meta" id="meta"></span>
+            <span class="muted" id="sizeLabel"></span>
+            <span class="spacer"></span>
+            <button type="button" class="checkable" id="compare" data-i="show_original"></button>
+            <button type="button" class="checkable" id="sheetViewBtn" data-i="sheet_view"></button>
+          </div>
+          <div class="stage" id="drop" role="button" tabindex="0" aria-describedby="status">
+            <canvas id="view" hidden></canvas>
+            <div class="placeholder" id="placeholder">
+              <div class="photoIcon" aria-hidden="true">🖼</div>
+              <div id="dropHint"></div>
+            </div>
+            <div class="busy" id="busy" hidden data-i="busy"></div>
+            <input id="file" type="file" multiple accept=".dng,.cr2,.cr3,.nef,.nrw,.arw,.srf,.sr2,.raf,.orf,.rw2,.pef,.raw,.rwl,.3fr,.ari,.bay,.cap,.crw,.dcr,.dcs,.drf,.eip,.erf,.fff,.gpr,.iiq,.k25,.kdc,.mdc,.mef,.mos,.mrw,.obm,.ptx,.pxn,.r3d,.rwz,.x3f,.jpg,.jpeg,.png,.webp,.tif,.tiff,.bmp,.avif,.heic,.heif">
+          </div>
+        </section>
+
+        <section class="previewFrame bottom">
+          <div class="tabs">
+            <button type="button" class="tab checked" id="tabFiles" data-i="tab_files"></button>
+            <button type="button" class="tab" id="tabLog" data-i="tab_log"></button>
+          </div>
+          <div class="tabPane" id="paneFiles"><div class="list" id="files"></div></div>
+          <div class="tabPane" id="paneLog" hidden><pre class="log" id="logView"></pre></div>
+        </section>
+      </main>
+
+      <!-- ------------------------------ right column ------------------------------ -->
+      <aside class="colorColumn" id="colorColumn"><div class="sidebarInner">
+
+        <section class="card" id="card-color">
+          <div class="cardHeader"><span class="cardTitle" data-i="card_color"></span>
+            <span class="headerTools"><button type="button" class="ghost" id="reset" data-i="reset"></button></span></div>
+          <div class="cardBody">
+            <div class="segment">
+              <button type="button" class="checked" id="scopeAll" data-i="scope_all"></button>
+              <button type="button" id="scopeOne" data-i="scope_one"></button></div>
+            <div class="hint" id="scopeHint" data-i="scope_hint"></div>
+            <div class="btnRow">
+              <button type="button" class="flex1" id="applyToAll" data-i="apply_to_all"></button>
+              <button type="button" class="flex1" id="resetThis" data-i="reset_this"></button></div>
+            <div class="btnRow">
+              <button type="button" class="flex1" id="pipette" data-i="pipette"></button>
+              <button type="button" class="flex1" id="wbReset" data-i="wb_reset"></button></div>
+            <div class="hint" id="wbLabel" data-i="wb_hint"></div>
+            <div class="btnRow">
+              <button type="button" class="flex1" id="presetAuto" data-i="preset_auto"></button>
+              <button type="button" class="flex1" id="presetSuper" data-i="preset_super"></button>
+              <button type="button" class="flex1" id="presetBw" data-i="preset_bw"></button>
+              <button type="button" class="flex1" id="presetVivid" data-i="preset_vivid"></button></div>
+
+            <!-- colour sliders -->
+            <div class="sliderRow" id="autoRow">
+              <div class="sliderTop"><span class="label" data-i="auto"></span><span class="value" id="autoVal">0</span></div>
+              <input type="range" id="auto" min="0" max="100" value="0"></div>
+            <div class="sliderRow" id="brightnessRow">
+              <div class="sliderTop"><span class="label" data-i="brightness"></span><span class="value" id="brightnessVal">0</span></div>
+              <input type="range" id="brightness" min="-100" max="100" step="1" value="0"></div>
+            <div class="sliderRow" id="contrastRow">
+              <div class="sliderTop"><span class="label" data-i="contrast"></span><span class="value" id="contrastVal">0</span></div>
+              <input type="range" id="contrast" min="-100" max="100" step="1" value="0"></div>
+            <div class="sliderRow" id="saturationRow">
+              <div class="sliderTop"><span class="label" data-i="saturation"></span><span class="value" id="saturationVal">0</span></div>
+              <input type="range" id="saturation" min="-100" max="100" step="1" value="0"></div>
+            <div class="sliderRow" id="gammaRow">
+              <div class="sliderTop"><span class="label" data-i="gamma"></span><span class="value" id="gammaVal">0</span></div>
+              <input type="range" id="gamma" min="-100" max="100" value="0"></div>
+
+            <div class="divider"></div>
+
+            <div class="sliderRow" id="redRow" style="--slider-color:#ef4444">
+              <div class="sliderTop"><span class="dot"></span><span class="label" data-i="red"></span><span class="value" id="redVal">0</span></div>
+              <input type="range" id="red" min="-100" max="100" value="0"></div>
+            <div class="sliderRow" id="greenRow" style="--slider-color:#22c55e">
+              <div class="sliderTop"><span class="dot"></span><span class="label" data-i="green"></span><span class="value" id="greenVal">0</span></div>
+              <input type="range" id="green" min="-100" max="100" value="0"></div>
+            <div class="sliderRow" id="blueRow" style="--slider-color:#3b82f6">
+              <div class="sliderTop"><span class="dot"></span><span class="label" data-i="blue"></span><span class="value" id="blueVal">0</span></div>
+              <input type="range" id="blue" min="-100" max="100" value="0"></div>
+            <div class="sliderRow" id="cyanRow" style="--slider-color:#06b6d4">
+              <div class="sliderTop"><span class="dot"></span><span class="label" data-i="cyan"></span><span class="value" id="cyanVal">0</span></div>
+              <input type="range" id="cyan" min="-100" max="100" value="0"></div>
+            <div class="sliderRow" id="magentaRow" style="--slider-color:#d946ef">
+              <div class="sliderTop"><span class="dot"></span><span class="label" data-i="magenta"></span><span class="value" id="magentaVal">0</span></div>
+              <input type="range" id="magenta" min="-100" max="100" value="0"></div>
+            <div class="sliderRow" id="yellowRow" style="--slider-color:#eab308">
+              <div class="sliderTop"><span class="dot"></span><span class="label" data-i="yellow"></span><span class="value" id="yellowVal">0</span></div>
+              <input type="range" id="yellow" min="-100" max="100" value="0"></div>
+
+            <div class="hint" data-i="color_hint"></div>
+          </div>
+        </section>
+
+        <section class="card" id="card-raw">
+          <div class="cardHeader"><span class="cardTitle" data-i="card_raw"></span></div>
+          <div class="cardBody">
+            <label class="check" id="rawAutoOnLabel"><input type="checkbox" id="rawAutoOn" checked><span data-i="raw_auto_on"></span></label>
+            <div class="hint" data-i="raw_hint"></div>
+
+            <div class="sliderRow" id="strengthRow">
+              <div class="sliderTop"><span class="label" data-i="raw_auto"></span><span class="value" id="strengthVal">85</span></div>
+              <input type="range" id="strength" min="0" max="100" step="1" value="85"></div>
+            <div class="sliderRow" id="sharpenRow">
+              <div class="sliderTop"><span class="label" data-i="raw_sharpen"></span><span class="value" id="sharpenVal">25</span></div>
+              <input type="range" id="sharpen" min="0" max="100" step="1" value="25"></div>
+            <div class="sliderRow" id="raw_denoiseRow">
+              <div class="sliderTop"><span class="label" data-i="raw_denoise"></span><span class="value" id="raw_denoiseVal">0</span></div>
+              <input type="range" id="raw_denoise" min="0" max="100" value="0"></div>
+            <div class="fieldRow"><span class="label" data-i="raw_engine"></span><span class="spacer"></span>
+              <select id="rawEngine" class="lockedField" data-locked="raw_engine" disabled>
+                <option data-i="raw_engine_native"></option>
+                <option data-i="raw_engine_lightcraft"></option>
+                <option data-i="raw_engine_embedded"></option></select></div>
+          </div>
+        </section>
+
+      </div></aside>
+    </div>
+  </div>
+
+  <!-- ============================== footer ============================== -->
+  <footer class="footer" id="footer">
+    <div class="info">
+      <div class="status" id="status" hidden></div>
+      <div class="progress" id="progress" aria-hidden="true"><div class="chunk"></div></div>
+    </div>
+    <button type="button" class="lockedField" data-locked="open_result" id="openResult" data-i="open_result" hidden></button>
+    <button type="button" class="danger" id="stop" data-i="stop" hidden></button>
+    <button type="button" id="printSheet" data-i="print"></button>
+    <button type="button" id="convert" data-i="convert" class="primary"></button>
+    <button type="button" id="savePhoto" data-i="savePhoto" hidden></button>
+  </footer>
+</div>
+
+<!-- locked-features dialog: what needs the desktop program -->
+<dialog class="lockedDialog" id="lockedDialog">
+  <div class="card" style="border:none;margin:0;padding:0;background:transparent">
+    <div class="cardHeader"><span class="cardTitle" data-i="lockedH"></span>
+      <span class="headerTools"><button type="button" class="iconGhost" id="lockedClose" aria-label="Close">✕</button></span></div>
+    <div class="cardBody">
+      <p class="hint" data-i="lockedLead"></p>
+      <div class="grid lockedGrid" id="locked"></div>
+      <div class="btnRow">
+        <a class="btn primary" href="https://github.com/ildargiv/kopitehnik-converter/releases/latest" data-i="install"></a>
+        <span class="spacer"></span>
+        <button type="button" id="lockedClose2" data-i="close"></button></div>
+    </div>
+  </div>
+</dialog>
+
+<script type="module" src="demo.js"></script>
+</body>
+</html>

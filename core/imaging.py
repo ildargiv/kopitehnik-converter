@@ -101,7 +101,7 @@ class RawSettings:
     auto: int = 85       # 0..100: automatic exposure, filmic curve and colour balance
     sharpen: int = 25    # 0..100: unsharp mask after development
     denoise: int = 0     # 0..100: colour-noise reduction (keeps detail sharp)
-    engine: str = "native"   # native (rawpy/LibRaw) or lightcraft (lightcraft-cli)
+    engine: str = "native"   # native (rawpy/LibRaw), lightcraft (lightcraft-cli), or embedded (camera JPEG)
 
     def is_neutral(self) -> bool:
         return not (self.auto or self.sharpen or self.denoise)

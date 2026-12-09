@@ -59,6 +59,8 @@ Connect with `Converter.exe --mcp`. A ready setup is in About, "Connect an AI ag
 
 The interface is available in 8 languages (Russian, English, Spanish, German, French, Portuguese, Turkish, Chinese; the Windows language is detected automatically, English is the default) with dark and light themes. The program name is translated together with the interface.
 
+Try before installing: the [browser demo](https://ildargiv.github.io/kopitehnik-converter/demo/) develops camera RAW and builds a print sheet right in the tab, with the same math as the program. Photos are not uploaded; PDF, Office, OCR and printing with paper settings stay in the desktop program.
+
 ### Verify the file
 The installer is built by GitHub Actions from the open source ([workflow](.github/workflows/release.yml)); the release carries `SHA256SUMS.txt` and a build attestation. Check the hash: `certutil -hashfile KopiTehnik-Converter-Setup.exe SHA256`. The file is not signed yet (a free SignPath application is in preparation), so SmartScreen may show "Unknown publisher": "More info", then "Run anyway".
 

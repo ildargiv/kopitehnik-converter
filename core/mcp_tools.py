@@ -108,8 +108,8 @@ RAW_PROPS = {
     "raw_auto": _int("RAW: сила автоулучшения 0..100 (по умолчанию 85; 0 только декодирование)", minimum=0, maximum=100),
     "raw_sharpen": _int("RAW: резкость 0..100 (по умолчанию 25)", minimum=0, maximum=100),
     "raw_denoise": _int("RAW: шумоподавление цвета 0..100 (по умолчанию 0)", minimum=0, maximum=100),
-    "raw_engine": {"type": "string", "enum": ["native", "lightcraft"],
-                   "description": "RAW: native (LibRaw/rawpy) или lightcraft (lightcraft-cli.exe)"},
+    "raw_engine": {"type": "string", "enum": ["native", "lightcraft", "embedded"],
+                   "description": "RAW: native (LibRaw/rawpy), lightcraft (lightcraft-cli.exe) или embedded (встроенный JPEG камеры)"},
 }
 PROCESSING_PROPS.update(RAW_PROPS)
 
@@ -212,8 +212,8 @@ def build_settings(args: dict) -> JobSettings:
     frame.rotate = rot
     frame.mirror_h, frame.mirror_v = bool(args.get("mirror_h", False)), bool(args.get("mirror_v", False))
     engine = str(args.get("raw_engine", "native")).lower()
-    if engine not in ("native", "lightcraft"):
-        raise ToolError("raw_engine: native или lightcraft")
+    if engine not in ("native", "lightcraft", "embedded"):
+        raise ToolError("raw_engine: native, lightcraft или embedded")
     raw = RawSettings(auto=max(0, min(100, int(args.get("raw_auto", 85)))),
                       sharpen=max(0, min(100, int(args.get("raw_sharpen", 25)))),
                       denoise=max(0, min(100, int(args.get("raw_denoise", 0)))),

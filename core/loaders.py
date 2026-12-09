@@ -353,7 +353,16 @@ def _raw_pages(path: Path, preview_size: int | None, settings=None) -> list[Imag
     denoise = getattr(settings, "denoise", DEFAULT_DENOISE) if settings is not None else DEFAULT_DENOISE
 
     from . import lightcraft
+    from .raw import render_embedded
 
+    if engine == "embedded":
+        try:
+            return [render_embedded(path, preview_size=preview_size)]
+        except RawError as exc:
+            # No embedded JPEG in this body/file: develop the sensor data instead.
+            if raw_available():
+                return load_raw(path, preview_size=preview_size, auto=auto, sharpen=sharpen, denoise=denoise)
+            raise LoadError(str(exc)) from exc
     if engine == "lightcraft":
         try:
             return [lightcraft.render(path, preview_size=preview_size)]

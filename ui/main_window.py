@@ -692,6 +692,7 @@ class MainWindow(QMainWindow):
         self.raw_engine_combo = QComboBox()
         self.raw_engine_combo.addItem("", "native")
         self.raw_engine_combo.addItem("", "lightcraft")
+        self.raw_engine_combo.addItem("", "embedded")
         self.raw_engine_combo.currentIndexChanged.connect(self._raw_changed)
         engine_row.addWidget(self.raw_engine_combo, 1)
         c.add(engine_row)
@@ -863,6 +864,7 @@ class MainWindow(QMainWindow):
         self.fill_combo.setItemText(1, self.t("fill_black"))
         self.raw_engine_combo.setItemText(0, self.t("raw_engine_native"))
         self.raw_engine_combo.setItemText(1, self.t("raw_engine_lightcraft"))
+        self.raw_engine_combo.setItemText(2, self.t("raw_engine_embedded"))
         self._update_custom_ui()
         for i in range(self.sheet_preset.count()):
             self.sheet_preset.setItemText(i, self.t(f"sheet_preset_{self.sheet_preset.itemData(i)}"))

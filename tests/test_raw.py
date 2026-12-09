@@ -89,6 +89,35 @@ class DevelopTests(unittest.TestCase):
         self.assertEqual(img.size, (96, 48))
 
 
+class EmbeddedRenderTests(unittest.TestCase):
+    def test_embedded_engine_returns_camera_render_without_native_development(self):
+        from unittest.mock import patch
+
+        from core.loaders import _raw_pages
+
+        img = Image.new("RGB", (8, 8), (12, 34, 56))
+        settings = RawSettings(engine="embedded")
+        with patch("core.raw.render_embedded", return_value=img) as rendered, patch("core.loaders.load_raw") as native:
+            pages = _raw_pages(Path("shot.CR2"), None, settings)
+        self.assertEqual(pages, [img])
+        rendered.assert_called_once_with(Path("shot.CR2"), preview_size=None)
+        native.assert_not_called()
+
+    def test_embedded_engine_falls_back_to_native_when_no_embedded_render(self):
+        from unittest.mock import patch
+
+        from core.loaders import _raw_pages
+
+        img = Image.new("RGB", (8, 8), (1, 2, 3))
+        settings = RawSettings(auto=40, sharpen=10, denoise=5, engine="embedded")
+        with patch("core.raw.render_embedded", side_effect=raw.RawError("no thumb")), \
+                patch("core.loaders.raw_available", return_value=True), \
+                patch("core.loaders.load_raw", return_value=[img]) as native:
+            pages = _raw_pages(Path("shot.CR2"), None, settings)
+        self.assertEqual(pages, [img])
+        native.assert_called_once_with(Path("shot.CR2"), preview_size=None, auto=40, sharpen=10, denoise=5)
+
+
 class LoaderTests(unittest.TestCase):
     def test_scan_skips_android_trash_and_office_locks(self):
         from core.batch import scan_folder

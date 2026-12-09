@@ -13,11 +13,12 @@ supported instead of guessing.
 """
 from __future__ import annotations
 
+import io
 import math
 import threading
 from pathlib import Path
 
-from PIL import Image, ImageEnhance, ImageFilter
+from PIL import Image, ImageEnhance, ImageFilter, ImageOps
 
 # LibRaw formats that are worth offering in a photo lab.  The list is a superset
 # of what any one LibRaw build supports; a file that cannot be read is reported
@@ -187,6 +188,45 @@ def _denoise_chroma(img: Image.Image, amount: int) -> Image.Image:
     smooth = Image.merge("YCbCr", (y, cb.filter(ImageFilter.MedianFilter(3)),
                                    cr.filter(ImageFilter.MedianFilter(3)))).convert("RGB")
     return Image.blend(img, smooth, amount / 100.0)
+
+
+# --------------------------------------------------------------------------- embedded render
+
+def render_embedded(path, preview_size: int | None = None) -> Image.Image:
+    """Return the camera's own embedded JPEG rendering, when the RAW file carries one.
+
+    No LibRaw development is applied. This is useful for bodies whose in-camera
+    rendering is preferred, and for Canon CR2 files, which usually embed a full
+    size JPEG. ``preview_size`` shrinks the returned picture for previews.
+    """
+    module = rawpy()
+    if module is None:  # pragma: no cover - depends on the environment
+        raise RawError("нет библиотеки rawpy (pip install rawpy)")
+    try:
+        with module.imread(str(path)) as raw:
+            meta = _metadata_from_raw(raw)
+            thumb = raw.extract_thumb()
+            if thumb.format == module.ThumbFormat.JPEG:
+                img = Image.open(io.BytesIO(thumb.data))
+                img.load()
+            elif thumb.format == module.ThumbFormat.BITMAP:
+                img = Image.fromarray(thumb.data)
+            else:  # pragma: no cover - LibRaw versions expose only JPEG/BITMAP today
+                raise RawError("встроенный предпросмотр камеры не в формате JPEG")
+            img = ImageOps.exif_transpose(img).convert("RGB")
+    except RawError:
+        raise
+    except Exception as exc:
+        raise RawError(f"встроенный JPEG камеры не читается: {exc}") from exc
+
+    emb_size = (img.width, img.height)
+    source_size = (int(meta.get("width") or emb_size[0]), int(meta.get("height") or emb_size[1]))
+    if preview_size:
+        img.thumbnail((preview_size, preview_size), Image.Resampling.LANCZOS)
+    meta["developed_px"] = [img.width, img.height]
+    img.info["raw_meta"] = meta
+    img.info["source_size"] = source_size
+    return img
 
 
 # --------------------------------------------------------------------------- loading
