@@ -5,6 +5,7 @@
 **Fotoğraf laboratuvarları ve matbaalar için ücretsiz Windows yazılımı: toplu dönüştürme, renk düzeltme, baskı sayfaları, fareyle kırpma, tarama tanımalı PDF düzenleyici ve önizlemeli yazdırma. Elle ya da bir yapay zekâ ajanıyla kullanılır.**
 
 - Her girdi: JPG, PNG, WebP, TIFF, HEIC, PSD, PDF, SVG, ZIP, kamera RAW (DNG/Ultra RAW, CR3, NEF, ARW, RAF, ORF, RW2), Word, PowerPoint, Excel.
+- Kamera RAW: DNG/Ultra RAW, CR3, NEF, ARW ve 30'dan fazla format, ayarlanabilir güçle otomatik işleme.
 - Renk: otomatik düzeltme, beyaz dengesi, parlaklık, kontrast, doygunluk, tek tek renkler, ICC profilinden sRGB'ye.
 - Baskı sayfası: A4'te 10×15 ve 9×12, vesikalık fotoğraflar, kontak sayfası, kesim işaretleri, altyazılar.
 - Fareyle kırpma, ±45° eğim, döndürme, aynalama, geri alma ve yineleme.

@@ -5,6 +5,7 @@
 **Kostenlose Windows-Software für Fotolabore und Druckereien: Stapelkonvertierung, Farbkorrektur, Druckbögen, Zuschnitt mit der Maus, PDF-Editor mit Scan-Erkennung und Druck mit Vorschau. Bedienbar per Hand oder durch einen KI-Agenten.**
 
 - Beliebige Eingaben: JPG, PNG, WebP, TIFF, HEIC, PSD, PDF, SVG, ZIP, Kamera-RAW (DNG/Ultra RAW, CR3, NEF, ARW, RAF, ORF, RW2), Word, PowerPoint, Excel.
+- Kamera-RAW: DNG/Ultra RAW, CR3, NEF, ARW und über 30 Formate, automatische Entwicklung mit einstellbarer Stärke.
 - Farbe: Auto-Korrektur, Weißabgleich, Helligkeit, Kontrast, Sättigung, Einzelfarben, ICC-Profil nach sRGB.
 - Druckbogen: 10×15 und 9×12 auf A4, Passbilder, Kontaktbogen, Schnittmarken, Beschriftungen.
 - Zuschnitt mit der Maus, Neigung ±45°, Drehen, Spiegeln, Rückgängig und Wiederholen.

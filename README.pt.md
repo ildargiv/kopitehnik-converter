@@ -5,6 +5,7 @@
 **Software gratuito para Windows para laboratórios fotográficos e gráficas: conversão em lote, correção de cor, folhas de impressão, recorte com o rato, editor de PDF com reconhecimento de digitalizações e impressão com pré-visualização. Usado à mão ou por um agente de IA.**
 
 - Qualquer entrada: JPG, PNG, WebP, TIFF, HEIC, PSD, PDF, SVG, ZIP, RAW de câmera (DNG/Ultra RAW, CR3, NEF, ARW, RAF, ORF, RW2), Word, PowerPoint, Excel.
+- RAW de câmera: DNG/Ultra RAW, CR3, NEF, ARW e mais de 30 formatos, revelação automática com intensidade ajustável.
 - Cor: correção automática, balanço de brancos, brilho, contraste, saturação, cores separadas, perfil ICC para sRGB.
 - Folha de impressão: 10×15 e 9×12 em A4, fotos de documento, folha de contactos, marcas de corte, legendas.
 - Recorte com o rato, inclinação ±45°, rotação, espelho, desfazer e refazer.
